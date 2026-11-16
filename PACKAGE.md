@@ -1,6 +1,6 @@
 # OneIndex
 
-**An embedded search engine for .NET: SQLite for search.** Full-text, vector and hybrid search in one in-process library, with no native code and no server.
+**An embedded search engine for .NET.** Full-text, vector and hybrid search in one in-process library, with no native code and no server.
 
 OneIndex is unaffiliated with other products named OneIndex, OneSearch or similar.
 
