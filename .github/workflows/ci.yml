@@ -1,7 +1,8 @@
 name: ci
 
-# Quick check on Linux x64. The other platforms (Windows and macOS), the NativeAOT smoke apps, the browser-wasm smoke app and
-# packing run on self-hosted test machines and report as commit statuses (`matrix/*`).
+# Quick check on Linux x64, plus the whole platform check on Linux arm64 (no self-hosted arm64 machine exists). The other platforms
+# (Windows and macOS), the NativeAOT smoke apps on them, the browser-wasm smoke app and packing run on self-hosted test machines and
+# report as commit statuses (`matrix/*`).
 on:
   push:
   pull_request:
@@ -35,3 +36,40 @@ jobs:
         run: dotnet build OneIndex.slnx -c Release
       - name: Test
         run: dotnet test --solution OneIndex.slnx -c Release --no-build
+
+  build-linux-arm64:
+    # No self-hosted arm64 machine exists, so this platform stays on GitHub Actions.
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Build output goes outside the checkout, as it does locally; the runner context is only available inside steps.
+      - name: Artifacts directory
+        run: echo "ONEINDEX_ARTIFACTS=$RUNNER_TEMP/artifacts" >> "$GITHUB_ENV"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build OneIndex.slnx -c Release
+      - name: Test
+        run: dotnet test --solution OneIndex.slnx -c Release --no-build
+
+  aot-linux-arm64:
+    # NativeAOT publish of the smoke app with warnings as errors, then run it.
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Artifacts directory
+        run: echo "ONEINDEX_ARTIFACTS=$RUNNER_TEMP/artifacts" >> "$GITHUB_ENV"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          global-json-file: global.json
+      - name: Native AOT toolchain (Linux)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+      - name: Publish AOT smoke app (warnings are errors)
+        run: dotnet publish tests/AotSmoke -c Release -r linux-arm64 -o "$RUNNER_TEMP/smoke" -warnaserror
+      - name: Run AOT smoke app
+        run: '"$RUNNER_TEMP/smoke/AotSmoke"'
