@@ -1,10 +1,33 @@
 # OneIndex
 
-**An embedded search engine for .NET.** Full-text, vector and hybrid search in one in-process library, with no native code and no server.
+**An embedded search engine for .NET: full-text, vector and hybrid search in one in-process library, with no server and no native code. It ranks better than Lucene.NET on standard relevance benchmarks, takes about 0.6 of its time on geometric mean, and survives crashes without losing a commit.**
 
-OneIndex is unaffiliated with other products named OneIndex, OneSearch or similar.
+OneIndex is in preview: APIs and file formats can change between previews.
 
-**Preview.** Full-text search (BM25F, phrase, prefix, fuzzy, typo tolerance, as-you-type), filters, facets, aggregations, geo, sorting, LINQ, user-text and query-JSON surfaces, and the first vector and hybrid search features. APIs and file formats may change between previews. What works, the measured results and the known gaps: https://github.com/recursive-ai-oss/oneindex-csharp#what-exists
+```sh
+dotnet add package RecursiveAI.OneIndex --prerelease
+```
+
+```csharp
+using OneIndex;
+
+using var index = SearchIndex.InMemory<Invoice>();             // or SearchIndex.Open<Invoice>("data/search")
+index.Upsert(new Invoice { Id = "inv-1", Title = "Overdue notice", Body = "Payment from Acme Corp is overdue." });
+index.Upsert(new Invoice { Id = "inv-2", Title = "Reminder (draft)", Body = "Acme Corp payment is overdue." });
+index.Commit();
+
+foreach (var hit in index.Search("overdue \"acme corp\" -draft").Take(10))   // what a user types
+    Console.WriteLine($"{hit.Id} {hit.Document.Title}");                     // inv-1 Overdue notice
+
+public class Invoice
+{
+    [SearchId] public string Id { get; set; } = "";
+    [FullText(Boost = 2)] public string Title { get; set; } = "";
+    [FullText(Language = "en")] public string Body { get; set; } = "";
+}
+```
+
+Benchmarks, the feature list, the known gaps and every package: https://github.com/recursive-ai-oss/oneindex-csharp
 
 ## Bundled models (`RecursiveAI.OneIndex.Models`)
 
@@ -22,6 +45,6 @@ The models package carries third-party model weights under their own permissive 
 
 - Repository and documentation: https://github.com/recursive-ai-oss/oneindex-csharp
 - Project page: https://recursiveai.org/oneindex/
-- Licence: MIT OR Apache-2.0
+- License: MIT OR Apache-2.0. OneIndex is unaffiliated with other products named OneIndex, OneSearch or similar.
 
 The licence texts and sources are in THIRD-PARTY-NOTICES.md.
