@@ -1,5 +1,7 @@
 # OneIndex
 
+[Website](https://recursiveai.org/oneindex/) · [Docs](https://recursiveai.org/oneindex/docs/) · [Cookbook](https://recursiveai.org/oneindex/cookbook/)
+
 **An embedded search engine for .NET: full-text, vector and hybrid
 search in one in-process library, with no server and no native code.
 It ranks better than Lucene.NET on standard relevance benchmarks, takes
